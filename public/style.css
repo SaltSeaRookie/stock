@@ -139,7 +139,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .table-wrap { overflow-x: auto; }
 .table-wrap.tall { max-height: calc(100vh - 210px); overflow: auto; }
-table { width: 100%; border-collapse: collapse; }
+table { width: 100%; border-collapse: collapse; color: inherit; font-size: inherit; }
 th {
   font-weight: 500; color: var(--muted); font-size: 12px; text-align: left;
   padding: 8px; border-bottom: 1px solid var(--border); white-space: nowrap;

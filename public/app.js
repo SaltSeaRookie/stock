@@ -57,6 +57,7 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   async function api(path) {
+    if (window.__snapshotApi) return window.__snapshotApi(path); // 靜態快照版
     const res = await fetch(path);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -159,8 +160,18 @@
     renderAllTargets();
   }
 
+  // 按兩下確認（不使用 confirm()，以便在嵌入式頁面中也能運作）
+  let resetArmed = null;
   $('#resetBtn').addEventListener('click', () => {
-    if (!confirm('確定要將自選股恢復為台股前十大權值股？')) return;
+    const btn = $('#resetBtn');
+    if (!resetArmed) {
+      btn.textContent = '再按一次確認';
+      resetArmed = setTimeout(() => { btn.textContent = '恢復預設'; resetArmed = null; }, 3000);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null;
+    btn.textContent = '恢復預設';
+    toast('已恢復為台股前十大權值股');
     state.watchlist = [...DEFAULT_WATCHLIST];
     saveWatchlist();
     selectStock(state.watchlist[0]);
