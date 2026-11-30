@@ -258,3 +258,5 @@ tr:hover .del-btn { opacity: 1; }
   .chg-pill { min-width: 54px; }
 }
 .muted { color: var(--muted); }
+.theme-seg button { white-space: nowrap; }
+.seg button:focus-visible, .tab:focus-visible, .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -18,7 +18,11 @@
     <div class="top-actions">
       <span class="status" id="status">—</span>
       <label class="toggle"><input type="checkbox" id="autoRefresh" checked> 自動更新</label>
-      <button class="icon-btn" id="themeBtn" title="切換深色/淺色" aria-label="切換深色/淺色">☾</button>
+      <div class="seg small theme-seg" id="themeSeg" role="group" aria-label="顯示模式">
+        <button data-theme="light" title="白天模式">☀ 白天</button>
+        <button data-theme="dark" title="夜晚模式">☾ 夜晚</button>
+        <button data-theme="auto" title="跟隨裝置的深淺色設定">自動</button>
+      </div>
     </div>
   </header>
 

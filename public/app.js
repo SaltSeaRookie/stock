@@ -90,15 +90,28 @@
 
   // ------------------------------------------------------------ 主題
   let chart; let candle; let volume; let ma5; let ma20; let ma60; let targetLine; let lastCandles = null;
-  function applyTheme(theme) {
+  // 主題模式：light 白天 / dark 夜晚 / auto 跟隨系統
+  const mql = window.matchMedia?.('(prefers-color-scheme: light)');
+  let themeMode = store.get(LS_THEME, 'auto');
+  if (!['light', 'dark', 'auto'].includes(themeMode)) themeMode = 'auto';
+  function applyTheme(mode) {
+    themeMode = mode;
+    store.set(LS_THEME, mode);
+    const theme = mode === 'auto' ? (mql?.matches ? 'light' : 'dark') : mode;
     document.documentElement.dataset.theme = theme;
-    store.set(LS_THEME, theme);
+    $$('#themeSeg button').forEach((b) => {
+      const on = b.dataset.theme === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
     if (chart) styleChart();
   }
-  $('#themeBtn').addEventListener('click', () => {
-    applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  $('#themeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-theme]');
+    if (b) applyTheme(b.dataset.theme);
   });
-  applyTheme(store.get(LS_THEME, window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  mql?.addEventListener?.('change', () => { if (themeMode === 'auto') applyTheme('auto'); });
+  applyTheme(themeMode);
 
   // ------------------------------------------------------------ 大盤指數
   async function loadIndices() {
