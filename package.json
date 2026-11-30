@@ -1,0 +1,14 @@
+{
+  "name": "tw-stock-board",
+  "version": "1.0.0",
+  "description": "台股看盤網頁：自選股、即時報價、K線、法人目標價",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

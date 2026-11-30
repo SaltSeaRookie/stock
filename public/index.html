@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>台股看盤</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23e5484d'/><path d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">台股看盤</div>
+    <div class="indices" id="indices"></div>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="輸入代號或名稱加入自選股，例如 2603 或 長榮" autocomplete="off">
+      <ul id="searchResults" class="search-results" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <span class="status" id="status">—</span>
+      <label class="toggle"><input type="checkbox" id="autoRefresh" checked> 自動更新</label>
+      <button class="icon-btn" id="themeBtn" title="切換深色/淺色" aria-label="切換深色/淺色">☾</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="board" role="tab">看盤</button>
+    <button class="tab" data-tab="targets" role="tab">法人目標價總表</button>
+  </nav>
+
+  <main id="view-board" class="board">
+    <section class="panel watchlist">
+      <div class="panel-head">
+        <h2>自選股 <small id="wlCount"></small></h2>
+        <button class="link-btn" id="resetBtn" title="恢復為台股前十大權值股">恢復預設</button>
+      </div>
+      <div class="table-wrap">
+        <table class="quote-table" id="quoteTable">
+          <thead>
+            <tr>
+              <th data-sort="code">股票</th>
+              <th data-sort="price" class="num">成交</th>
+              <th data-sort="change" class="num">漲跌</th>
+              <th data-sort="changePct" class="num">漲幅</th>
+              <th data-sort="volume" class="num hide-sm">成交量(張)</th>
+              <th data-sort="target" class="num">法人目標價</th>
+              <th data-sort="upside" class="num hide-sm">潛在漲幅</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="quoteBody"></tbody>
+        </table>
+      </div>
+      <p class="note">紅漲綠跌．報價約每 10 秒更新．目標價取自鉅亨網國外法人評等（近 180 天最新一筆）</p>
+    </section>
+
+    <section class="panel detail" id="detail">
+      <div class="detail-head">
+        <div>
+          <div class="detail-title"><span id="dName">—</span> <span class="code" id="dCode"></span> <span class="badge" id="dMarket"></span></div>
+          <div class="detail-price">
+            <span id="dPrice" class="big">—</span>
+            <span id="dChange"></span>
+          </div>
+        </div>
+        <dl class="stats" id="dStats"></dl>
+      </div>
+
+      <div class="chart-toolbar">
+        <div class="seg" id="rangeSeg">
+          <button data-range="1d">當日</button>
+          <button data-range="5d">5日</button>
+          <button data-range="1mo">1月</button>
+          <button data-range="3mo">3月</button>
+          <button data-range="6mo" class="active">6月</button>
+          <button data-range="1y">1年</button>
+          <button data-range="2y">2年</button>
+          <button data-range="5y">5年</button>
+        </div>
+        <div class="legend" id="legend">
+          <span class="ma ma5">MA5</span><span class="ma ma20">MA20</span><span class="ma ma60">MA60</span>
+          <span class="ma tgt">法人目標價</span>
+        </div>
+      </div>
+      <div id="chart" class="chart"></div>
+
+      <div class="target-block">
+        <div class="panel-head">
+          <h2>法人目標價</h2>
+          <div class="seg small" id="tgtDaysSeg">
+            <button data-days="90">近3月</button>
+            <button data-days="180" class="active">近6月</button>
+            <button data-days="365">近1年</button>
+          </div>
+        </div>
+        <div class="tgt-summary" id="tgtSummary"></div>
+        <div class="table-wrap">
+          <table class="data-table" id="tgtTable">
+            <thead>
+              <tr>
+                <th>評等日期</th><th>券商</th><th>原評等</th><th>升/降</th><th>新評等</th>
+                <th class="num">舊目標價</th><th class="num">新目標價</th><th class="num">現價</th><th class="num">潛在漲幅</th>
+              </tr>
+            </thead>
+            <tbody id="tgtBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-targets" class="targets-view" hidden>
+    <section class="panel">
+      <div class="panel-head wrap">
+        <h2>法人目標價總表 <small id="allCount"></small></h2>
+        <div class="filters">
+          <input id="tgtFilter" type="search" placeholder="篩選代號 / 名稱 / 券商">
+          <select id="tgtRating">
+            <option value="">全部評等</option>
+          </select>
+          <div class="seg small" id="allDaysSeg">
+            <button data-days="30">近1月</button>
+            <button data-days="90" class="active">近3月</button>
+            <button data-days="180">近6月</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="onlyWatch"> 只看自選股</label>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table class="data-table sortable" id="allTable">
+          <thead>
+            <tr>
+              <th data-sort="date">評等日期</th>
+              <th data-sort="code">股票</th>
+              <th data-sort="broker">券商</th>
+              <th data-sort="oldRating">原評等</th>
+              <th data-sort="action">升/降</th>
+              <th data-sort="newRating">新評等</th>
+              <th data-sort="oldTarget" class="num">舊目標價</th>
+              <th data-sort="newTarget" class="num">新目標價</th>
+              <th data-sort="price" class="num">現價</th>
+              <th data-sort="upside" class="num">潛在漲幅</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="allBody"></tbody>
+        </table>
+      </div>
+      <p class="note" id="allSource"></p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="vendor/lightweight-charts.standalone.production.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
